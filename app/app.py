@@ -8,14 +8,28 @@ from sklearn.ensemble import RandomForestClassifier
 DATA = Path(__file__).resolve().parents[1] / "data" / "stunting_wasting_dataset.csv"
 KELAS = ["Normal", "Pendek", "Sangat Pendek"]
 FITUR = ["usia_bulan", "jk", "bb_kg", "tb_cm"]
+KOLOM_ASLI = {"Jenis Kelamin": "jenis_kelamin", "Umur (bulan)": "usia_bulan",
+              "Tinggi Badan (cm)": "tb_cm", "Berat Badan (kg)": "bb_kg", "Stunting": "status_tbu"}
+
+
+def seragamkan(df):
+    """Terima juga nama kolom dataset asli dan kolom jk (0/1) dari stunting_bersih.csv."""
+    df = df.rename(columns=KOLOM_ASLI)
+    if "jenis_kelamin" not in df and "jk" in df:
+        df["jenis_kelamin"] = df.jk.map({0: "Laki-laki", 1: "Perempuan"})
+    return df
+
+
+def bersihkan(df):
+    """Hapus baris yang sama persis, lalu buang IMT di luar 7-30."""
+    unik = df.drop_duplicates()
+    bersih = unik[(unik.bb_kg / (unik.tb_cm / 100) ** 2).between(7, 30)].copy()
+    return bersih, len(df) - len(unik), len(unik) - len(bersih)
 
 
 @st.cache_data
 def muat():
-    d = pd.read_csv(DATA).rename(columns={"Jenis Kelamin": "jenis_kelamin", "Umur (bulan)": "usia_bulan",
-                                          "Tinggi Badan (cm)": "tb_cm", "Berat Badan (kg)": "bb_kg",
-                                          "Stunting": "status_tbu"}).drop_duplicates()
-    d = d[(d.bb_kg / (d.tb_cm / 100) ** 2).between(7, 30)].copy()
+    d = bersihkan(seragamkan(pd.read_csv(DATA)))[0]
     d["jk"] = (d.jenis_kelamin == "Perempuan").astype(int)
     d["label"] = d.status_tbu.map({"Severely Stunted": 2, "Stunted": 1}).fillna(0).astype(int)
     return d
@@ -58,15 +72,33 @@ with satu:
 with banyak:
     st.write("Kolom CSV: nama, usia_bulan, jenis_kelamin, bb_kg, tb_cm")
     f = st.file_uploader("Unggah CSV", type="csv")
+    pakai = st.checkbox("Bersihkan data (hapus duplikat dan IMT di luar 7-30)", value=True)
     if f:
-        t = pd.read_csv(f)
-        perlu = {"usia_bulan", "jenis_kelamin", "bb_kg", "tb_cm"}
-        if perlu - set(t.columns):
-            st.error(f"Kolom kurang: {', '.join(sorted(perlu - set(t.columns)))}")
-        elif t[list(perlu)].isna().any().any() or not t.jenis_kelamin.isin(["Laki-laki", "Perempuan"]).all():
-            st.error("Ada nilai kosong atau jenis_kelamin selain Laki-laki/Perempuan.")
+        try:
+            t = seragamkan(pd.read_csv(f))
+        except UnicodeDecodeError:
+            st.error("File bukan CSV UTF-8. Simpan ulang sebagai CSV UTF-8.")
+            st.stop()
+        perlu = ["usia_bulan", "jenis_kelamin", "bb_kg", "tb_cm"]
+        kurang = sorted(set(perlu) - set(t.columns))
+        if kurang:
+            st.error(f"Kolom kurang: {', '.join(kurang)}")
+            st.stop()
+        for k in ["usia_bulan", "bb_kg", "tb_cm"]:
+            t[k] = pd.to_numeric(t[k], errors="coerce")
+        if t[perlu].isna().any().any() or not t.jenis_kelamin.isin(["Laki-laki", "Perempuan"]).all():
+            st.error("Ada nilai kosong, bukan angka, atau jenis_kelamin selain Laki-laki/Perempuan.")
+            st.stop()
+        if pakai:
+            n = len(t)
+            t, dup, imt = bersihkan(t)
+            st.info(f"{n} baris diunggah. Dibuang: {dup} duplikat, {imt} IMT di luar 7-30. Sisa: {len(t)}.")
+        if t.empty:
+            st.warning("Tidak ada baris yang tersisa untuk dinilai.")
         else:
             t["jk"] = (t.jenis_kelamin == "Perempuan").astype(int)
-            st.dataframe(nilai(t).drop(columns="jk").sort_values("skor_risiko", ascending=False), hide_index=True)
+            hasil = nilai(t).drop(columns="jk").sort_values("skor_risiko", ascending=False)
+            st.dataframe(hasil, hide_index=True)
+            st.download_button("Unduh hasil (CSV)", hasil.to_csv(index=False), "hasil_klasifikasi.csv", "text/csv")
 with dist:
     st.bar_chart(d.label.map(dict(enumerate(KELAS))).value_counts())

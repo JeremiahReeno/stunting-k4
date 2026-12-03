@@ -1,0 +1,4 @@
+.venv/
+hasil/
+__pycache__/
+.claude/

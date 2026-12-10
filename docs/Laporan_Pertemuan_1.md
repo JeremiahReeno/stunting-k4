@@ -78,8 +78,8 @@ Pilihan pertama adalah membingkai penelitian sebagai otomatisasi klasifikasi TB/
 
 | Pertemuan | Target | Status |
 |---|---|---|
-| 1 | Cleaning, duplikasi, IMT, distribusi kelas | Selesai (pandas); notebook Spark belum dijalankan ulang |
+| 1 | Cleaning, duplikasi, IMT, distribusi kelas | Selesai (pandas dan Spark 3.5.3, angka sama) |
 | 2 | Fitur, label TB/U, class weighting | Bobot dan label sudah ada; keputusan circularity belum |
 | 3 | Empat skenario NB dan RF | Pernah dijalankan untuk artikel UTS; perlu diulang bila desain berubah |
 | 4 | Evaluasi metrik dan waktu komputasi | Ada hasil dari artikel UTS; perlu diulang bila desain berubah |
-| 5 | Prototipe aplikasi/dashboard skor risiko | Belum dibuat |
+| 5 | Prototipe aplikasi/dashboard skor risiko | Draf awal sudah ada |

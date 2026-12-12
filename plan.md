@@ -3,14 +3,14 @@
 Mata kuliah Big Data, topik klasifikasi.
 Metode: Gaussian Naive Bayes dan Random Forest di Apache Spark.
 
-**Posisi sekarang: Pertemuan 1.**
+**Posisi sekarang: Pertemuan 2.**
 
 ## Ringkasan
 
 | Pertemuan | Target | Luaran wajib | Status |
 |---|---|---|---|
 | 1 | Cleaning, duplikasi, IMT, distribusi kelas | Dataset bersih dan laporan distribusi kelas | Selesai, belum di-commit |
-| 2 | Fitur, label TB/U, class weighting | Dataset siap modeling dan dokumentasi label | Belum |
+| 2 | Fitur, label TB/U, class weighting | Dataset siap modeling dan dokumentasi label | Selesai, circularity menunggu dosen |
 | 3 | Empat skenario NB dan RF | Notebook eksperimen Spark | Belum |
 | 4 | Accuracy, macro-F1, recall per kelas, waktu komputasi | Tabel evaluasi dan analisis kelas minoritas | Belum |
 | 5 | Prototipe klasifikasi dan skor risiko | Aplikasi atau dashboard | Draf awal sudah ada |
@@ -39,9 +39,9 @@ Syarat selesai sudah terpenuhi: notebook Spark jalan dan angkanya sama dengan la
 ## Pertemuan 2: fitur, label, dan bobot kelas
 
 - [ ] Putuskan penanganan circularity bersama dosen (lihat bagian di bawah).
-- [ ] Dokumentasikan label: Severely Stunted = Sangat Pendek (2), Stunted = Pendek (1), Normal dan Tall = Normal (0).
-- [ ] Tetapkan fitur: `usia_bulan`, `jk`, `bb_kg`, `tb_cm`.
-- [ ] Bagi data 80:20 berstrata lebih dulu, lalu hitung bobot kelas dari data latih saja. Skrip saat ini menghitungnya dari seluruh data.
+- [x] Dokumentasikan label (`docs/Dokumentasi_Label.md`): Severely Stunted = Sangat Pendek (2), Stunted = Pendek (1), Normal dan Tall = Normal (0).
+- [x] Tetapkan fitur: `usia_bulan`, `jk`, `bb_kg`, `tb_cm`.
+- [x] Bagi data 80:20 berstrata lebih dulu, lalu hitung bobot kelas dari data latih saja (`notebooks/p2_fitur.ipynb`). `src/stunting_nb_rf_pyspark.py` masih memakai cara lama; jangan dipakai untuk pertemuan 3.
 
 Selesai bila data latih dan data uji tersimpan, dan dokumen label sudah ditulis.
 
